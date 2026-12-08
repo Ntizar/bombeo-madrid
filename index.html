@@ -20,13 +20,14 @@ section{padding:30px 0;border-bottom:1px solid var(--line)}
 h2{font-size:22px;margin:0 0 4px;font-weight:800}
 h2 .n{color:var(--teal);font-family:ui-monospace,monospace;margin-right:8px}
 .lead{color:var(--mut);margin:0 0 18px;font-size:14.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px #0000000a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px #0000000a;min-width:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2>*,.fichas>*{min-width:0}
 #map{height:460px;border-radius:12px;border:1px solid var(--line);background:#dfe6ec}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mut)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tablewrap{overflow-x:auto;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 th{background:#eef2f6;text-align:left;padding:9px 10px;font-size:11.5px;color:var(--mut);border-bottom:2px solid var(--line);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -230,10 +231,10 @@ footer{padding:26px 0 40px;color:var(--mut);font-size:12.5px}
 
 <section><h2><span class="n">07</span>Sensibilidad</h2>
 <div class="grid2">
-<div class="card"><h3 style="margin-top:0">Fracción de volumen utilizable</h3><table class="sens"><thead><tr><th>Fracción útil</th><th>V.útil hm³</th><th>E/ciclo GWh</th><th>CAPEX M€</th><th>GWh/año</th></tr></thead><tbody><tr><td>10 %</td><td class="num">34,1</td><td class="num">3,51</td><td class="num">701</td><td class="num">1.280</td></tr><tr class=base><td>20 % (base)</td><td class="num">68,2</td><td class="num">7,01</td><td class="num">1.402</td><td class="num">2.559</td></tr><tr><td>30 %</td><td class="num">102,3</td><td class="num">10,51</td><td class="num">2.103</td><td class="num">3.839</td></tr></tbody></table></div>
-<div class="card"><h3 style="margin-top:0">Duración de descarga → €/kWh</h3><table class="sens"><thead><tr><th>Duración descarga</th><th>Potencia total MW</th><th>€/kWh (a 1.200 €/kW)</th></tr></thead><tbody><tr class=base><td>6 h (base)</td><td class="num">1.168</td><td class="num">200</td></tr><tr><td>10 h</td><td class="num">701</td><td class="num">120</td></tr><tr><td>15 h</td><td class="num">467</td><td class="num">80</td></tr></tbody></table><p class="src" style="margin:8px 0 0">€/kWh = €/kW ÷ horas. Más duración abarata el kWh pero baja la potencia.</p></div>
+<div class="card"><h3 style="margin-top:0">Fracción de volumen utilizable</h3><div class="tablewrap"><table class="sens"><thead><tr><th>Fracción útil</th><th>V.útil hm³</th><th>E/ciclo GWh</th><th>CAPEX M€</th><th>GWh/año</th></tr></thead><tbody><tr><td>10 %</td><td class="num">34,1</td><td class="num">3,51</td><td class="num">701</td><td class="num">1.280</td></tr><tr class=base><td>20 % (base)</td><td class="num">68,2</td><td class="num">7,01</td><td class="num">1.402</td><td class="num">2.559</td></tr><tr><td>30 %</td><td class="num">102,3</td><td class="num">10,51</td><td class="num">2.103</td><td class="num">3.839</td></tr></tbody></table></div></div>
+<div class="card"><h3 style="margin-top:0">Duración de descarga → €/kWh</h3><div class="tablewrap"><table class="sens"><thead><tr><th>Duración descarga</th><th>Potencia total MW</th><th>€/kWh (a 1.200 €/kW)</th></tr></thead><tbody><tr class=base><td>6 h (base)</td><td class="num">1.168</td><td class="num">200</td></tr><tr><td>10 h</td><td class="num">701</td><td class="num">120</td></tr><tr><td>15 h</td><td class="num">467</td><td class="num">80</td></tr></tbody></table></div><p class="src" style="margin:8px 0 0">€/kWh = €/kW ÷ horas. Más duración abarata el kWh pero baja la potencia.</p></div>
 </div>
-<div class="card" style="margin-top:18px"><h3 style="margin-top:0">Margen neto de captura (el gran uncertainty)</h3><table class="sens"><thead><tr><th>Margen neto captura</th><th>Ingresos M€/año</th><th>Payback bruto años</th></tr></thead><tbody><tr><td>40 €/MWh</td><td class="num">102,4</td><td class="num">13,7</td></tr><tr class=base><td>65 €/MWh (base)</td><td class="num">166,4</td><td class="num">8,4</td></tr><tr><td>90 €/MWh</td><td class="num">230,3</td><td class="num">6,1</td></tr></tbody></table>
+<div class="card" style="margin-top:18px"><h3 style="margin-top:0">Margen neto de captura (el gran uncertainty)</h3><div class="tablewrap"><table class="sens"><thead><tr><th>Margen neto captura</th><th>Ingresos M€/año</th><th>Payback bruto años</th></tr></thead><tbody><tr><td>40 €/MWh</td><td class="num">102,4</td><td class="num">13,7</td></tr><tr class=base><td>65 €/MWh (base)</td><td class="num">166,4</td><td class="num">8,4</td></tr><tr><td>90 €/MWh</td><td class="num">230,3</td><td class="num">6,1</td></tr></tbody></table></div>
 <div class="callout" style="margin-bottom:0"><b>Dato real OMIE hoy (2026-12-08):</b> valle 188,2 €/MWh, punta 251,1 €/MWh → diferencial bruto 62,9 €/MWh, pero <b>margen neto solo 10,7 €/MWh</b> (punta − valle/η). En días solares (valle ~0–10) el margen neto supera 100 €/MWh. La rentabilidad depende del régimen de precios, no de un diferencial fijo.</div>
 </div>
 </section>
