@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bombeo en embalses de Madrid sin hidroeléctrica · OpenInfraES</title>
+<meta name="description" content="Prefactibilidad de almacenamiento por bombeo en los 7 embalses de Madrid sin central hidroeléctrica: 7 GWh/ciclo, 1.169 MW, ~1.400 M€. Datos OpenInfraES (MITECO).">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#1a2230;--mut:#5b6675;--line:#e3e7ee;--bg:#f5f7fa;--card:#fff;--teal:#0e7c7b;--amber:#d98c57;--red:#c0392b;--dark:#111a26}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#111a26,#1c2c3a);color:#f2f5f8;padding:42px 0 34px}
+header .kick{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#7fd4d0;font-weight:700}
+header h1{font-size:clamp(26px,4vw,40px);margin:8px 0 6px;line-height:1.12;font-weight:800}
+header p.sub{color:#aeb9c6;margin:0;font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px}
+.metric{background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:12px 12px 10px}
+.metric b{display:block;font-size:22px;font-family:ui-monospace,monospace;color:#fff;line-height:1.1}
+.metric span{font-size:11px;color:#9fb0bf}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+h2{font-size:22px;margin:0 0 4px;font-weight:800}
+h2 .n{color:var(--teal);font-family:ui-monospace,monospace;margin-right:8px}
+.lead{color:var(--mut);margin:0 0 18px;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px #0000000a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#map{height:460px;border-radius:12px;border:1px solid var(--line);background:#dfe6ec}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th{background:#eef2f6;text-align:left;padding:9px 10px;font-size:11.5px;color:var(--mut);border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+td.num{text-align:right;font-family:ui-monospace,monospace}
+td.strong{font-weight:700;color:var(--teal)}
+td.nom{font-weight:700} td.rio{color:var(--mut);font-size:12px}
+tr.tot td{background:#f0f6f6;font-weight:800;border-top:2px solid var(--teal)}
+.pill{font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid;font-weight:700;text-transform:capitalize}
+.sens{margin-top:6px} .sens td,.sens th{font-size:12.5px} .sens tr.base td{background:#f0f6f6;font-weight:700}
+.chart-card h3{margin:0 0 10px;font-size:15px}
+.fichas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ficha{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.ficha-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ficha-h h3{margin:0;font-size:16px} .ficha-h .rio{color:var(--mut);font-size:12px;margin-left:auto}
+.dot{width:10px;height:10px;border-radius:50%}
+.ficha-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ficha-grid div{background:#f7f9fb;border-radius:8px;padding:8px}
+.ficha-grid b{display:block;font-size:15px;font-family:ui-monospace,monospace}
+.ficha-grid span{font-size:10.5px;color:var(--mut)}
+.nota{font-size:12px;color:var(--mut);margin:12px 0 0} .conf{font-weight:700}
+.callout{border-left:4px solid var(--amber);background:#fdf6ef;padding:14px 16px;border-radius:0 10px 10px 0;font-size:13.5px;margin:14px 0}
+.callout.red{border-color:var(--red);background:#fdf0ee}
+.callout.teal{border-color:var(--teal);background:#eef7f6}
+ul.tight{margin:8px 0;padding-left:20px} ul.tight li{margin:5px 0;font-size:13.5px}
+.src{font-size:12.5px;color:var(--mut)} .src li{margin:6px 0}
+.src a{color:var(--teal)}
+footer{padding:26px 0 40px;color:var(--mut);font-size:12.5px}
+.kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.kpi{background:#f0f6f6;border:1px solid #cfe3e2;border-radius:10px;padding:8px 14px;font-size:13px}
+.kpi b{font-family:ui-monospace,monospace;color:var(--teal)}
+@media(max-width:820px){.metrics{grid-template-columns:repeat(3,1fr)}.grid2,.fichas{grid-template-columns:1fr}.ficha-grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div class="wrap">
+<div class="kick">OpenInfraES · Estudio de prefactibilidad · 08/12/2026</div>
+<h1>Bombeo en los embalses de Madrid sin hidroeléctrica</h1>
+<p class="sub">¿Cuánta energía se almacenaría, qué potencia y qué coste tendría convertir los 7 embalses madrileños sin central en ciclos de bombeo?</p>
+<div class="metrics">
+<div class="metric"><b>7</b><span>embalses sin central</span></div>
+<div class="metric"><b>341</b><span>hm³ de capacidad</span></div>
+<div class="metric"><b>7,0</b><span>GWh / ciclo</span></div>
+<div class="metric"><b>1.169</b><span>MW de potencia</span></div>
+<div class="metric"><b>2.559</b><span>GWh / año</span></div>
+<div class="metric"><b>1.402</b><span>M€ CAPEX central</span></div>
+</div></div></header>
+
+<div class="wrap">
+
+<section><h2><span class="n">01</span>Resumen</h2>
+<p class="lead">De los <b>14 embalses de Madrid</b> en OpenInfraES (parte semanal de MITECO), <b>7 no tienen central hidroeléctrica</b> en la presa. Este estudio cuantifica su potencial como almacenamiento por bombeo (vaso superior existente + nuevo vaso inferior).</p>
+<div class="card">
+<div class="kpi-row">
+<div class="kpi">Energía por ciclo: <b>7,01 GWh</b></div>
+<div class="kpi">Potencia (6 h): <b>1.169 MW</b></div>
+<div class="kpi">Energía anual (1 ciclo/día): <b>2.559 GWh</b></div>
+<div class="kpi">CAPEX: <b>1.402 M€</b> (935–1.870)</div>
+<div class="kpi">Coste: <b>~200 €/kWh</b> (6 h)</div>
+<div class="kpi">Ingresos: <b>166 M€/año</b></div>
+<div class="kpi">Payback bruto: <b>8,4 años</b></div>
+<div class="kpi">η ida-vuelta: <b>78 %</b></div>
+</div>
+<p style="font-size:13.5px;margin:12px 0 0">El conjunto almacenaría <b>7,0 GWh por ciclo</b> — el <b>29 %</b> de la mayor gigabatería de Europa (Cortes-La Muela, 24 GWh). Con 2.559 GWh/año cubriría el consumo de ~731 mil hogares (3.500 kWh/año).</p>
+</div>
+<div class="callout red"><b>El matiz que lo cambia todo:</b> las cabezas son modestas (25–57 m), lo que obliga a caudales enormes (3.158 m³/s en total) y encarece la obra civil. Y los 7 son embalses de <b>abastecimiento</b> (Canal de Isabel II); varios están en <b>espacios protegidos</b> (Santillana y La Pedriza, El Pardo, Navacerrada, La Jarosa). El potencial técnico es real, pero la viabilidad ambiental y de uso del agua es el verdadero cuello de botella. Esto es prefactibilidad, no un proyecto de ingeniería.</div>
+</section>
+
+<section><h2><span class="n">02</span>Mapa</h2>
+<p class="lead">Los 7 sin central (círculos, tamaño ∝ energía por ciclo, color = confianza de la cabeza) y los 7 con central (gris, contexto). Base IGN. Pincha para la ficha.</p>
+<div id="map"></div>
+<div class="legend">
+<span><i style="background:#0e7c7b"></i>Confianza alta (cota de cauce medida)</span>
+<span><i style="background:#d98c57"></i>Media (altura de presa)</span>
+<span><i style="background:#8a94a6"></i>Baja (estimación DEM)</span>
+<span><i style="background:#b8c0cc"></i>Con hidroeléctrica (contexto)</span>
+</div>
+</section>
+
+<section><h2><span class="n">03</span>Tabla maestra</h2>
+<p class="lead">Por embalse: capacidad, cabeza, volumen utilizable (20 %), energía por ciclo, potencia, coste, energía anual e ingresos. €/kWh a 6 h y 1.200 €/kW.</p>
+<div class="tablewrap"><table><thead><tr><th>Embalse</th><th>Río</th><th>Cap.<br>hm³</th><th>Cabeza<br>m</th><th>V.útil<br>hm³</th><th>E/ciclo<br>GWh</th><th>Pot.<br>MW</th><th>CAPEX<br>M€</th><th>GWh/año</th><th>Ing.<br>M€/a</th><th>€/kWh</th><th>Conf.</th><th>Proteg.</th></tr></thead><tbody><tr><td class="nom">Valmayor</td><td class="rio">Aulencia</td><td class="num">124</td><td class="num">55</td><td class="num">24,8</td><td class="num strong">3,35</td><td class="num">558</td><td class="num">669</td><td class="num">1.221</td><td class="num">79,4</td><td class="num">200</td><td><span class="pill" style="background:#d98c571a;color:#d98c57;border-color:#d98c5755">media</span></td><td><span class="pill" style="background:#0e7c7b1a;color:#0e7c7b;border-color:#0e7c7b55">bajo</span></td></tr><tr><td class="nom">Santillana</td><td class="rio">Manzanares</td><td class="num">91</td><td class="num">25</td><td class="num">18,2</td><td class="num strong">1,12</td><td class="num">186</td><td class="num">223</td><td class="num">407</td><td class="num">26,5</td><td class="num">200</td><td><span class="pill" style="background:#0e7c7b1a;color:#0e7c7b;border-color:#0e7c7b55">alta</span></td><td><span class="pill" style="background:#c0392b1a;color:#c0392b;border-color:#c0392b55">alto</span></td></tr><tr><td class="nom">El Pardo</td><td class="rio">Manzanares</td><td class="num">43</td><td class="num">30</td><td class="num">8,6</td><td class="num strong">0,63</td><td class="num">106</td><td class="num">126</td><td class="num">231</td><td class="num">15,0</td><td class="num">200</td><td><span class="pill" style="background:#d98c571a;color:#d98c57;border-color:#d98c5755">media</span></td><td><span class="pill" style="background:#c0392b1a;color:#c0392b;border-color:#c0392b55">alto</span></td></tr><tr><td class="nom">El Vellón</td><td class="rio">Guadalix</td><td class="num">41</td><td class="num">44</td><td class="num">8,2</td><td class="num strong">0,89</td><td class="num">148</td><td class="num">177</td><td class="num">323</td><td class="num">21,0</td><td class="num">200</td><td><span class="pill" style="background:#0e7c7b1a;color:#0e7c7b;border-color:#0e7c7b55">alta</span></td><td><span class="pill" style="background:#d98c571a;color:#d98c57;border-color:#d98c5755">medio</span></td></tr><tr><td class="nom">Aceña</td><td class="rio">Cofio (río de La Aceña)</td><td class="num">24</td><td class="num">56</td><td class="num">4,8</td><td class="num strong">0,66</td><td class="num">110</td><td class="num">132</td><td class="num">241</td><td class="num">15,6</td><td class="num">200</td><td><span class="pill" style="background:#8a94a61a;color:#8a94a6;border-color:#8a94a655">baja</span></td><td><span class="pill" style="background:#d98c571a;color:#d98c57;border-color:#d98c5755">medio</span></td></tr><tr><td class="nom">Navacerrada</td><td class="rio">Guadarrama</td><td class="num">11</td><td class="num">33</td><td class="num">2,2</td><td class="num strong">0,18</td><td class="num">30</td><td class="num">36</td><td class="num">65</td><td class="num">4,2</td><td class="num">200</td><td><span class="pill" style="background:#0e7c7b1a;color:#0e7c7b;border-color:#0e7c7b55">alta</span></td><td><span class="pill" style="background:#c0392b1a;color:#c0392b;border-color:#c0392b55">alto</span></td></tr><tr><td class="nom">La Jarosa</td><td class="rio">Jarosa (Guadarrama)</td><td class="num">7</td><td class="num">57</td><td class="num">1,4</td><td class="num strong">0,20</td><td class="num">33</td><td class="num">39</td><td class="num">71</td><td class="num">4,6</td><td class="num">200</td><td><span class="pill" style="background:#8a94a61a;color:#8a94a6;border-color:#8a94a655">baja</span></td><td><span class="pill" style="background:#c0392b1a;color:#c0392b;border-color:#c0392b55">alto</span></td></tr><tr class="tot"><td>TOTAL (7)</td><td></td><td class="num">341</td><td>—</td><td class="num">68,2</td><td class="num strong">7,01</td><td class="num">1.169</td><td class="num">1.402</td><td class="num">2.559</td><td class="num">166,3</td><td class="num">200</td><td></td><td></td></tr></tbody></table></div>
+</section>
+
+<section><h2><span class="n">04</span>Gráficos</h2>
+<div class="grid2">
+<div class="card chart-card"><h3>Energía generada por ciclo (GWh)</h3><svg viewBox="0 0 620 310" width="100%" style="max-width:620px" role="img"><text x="142" y="30.400000000000002" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Valmayor</text><rect x="150" y="10" width="380.0" height="30" rx="4" fill="#0e7c7b"/><text x="538.0" y="30.400000000000002" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">3,35 GWh</text><text x="150" y="49" font-size="10" fill="#8a94a6">55 m · 558 MW</text><text x="142" y="70.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Santillana</text><rect x="150" y="50" width="126.8" height="30" rx="4" fill="#0e7c7b"/><text x="284.8" y="70.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">1,12 GWh</text><text x="150" y="89" font-size="10" fill="#8a94a6">25 m · 186 MW</text><text x="142" y="110.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">El Pardo</text><rect x="150" y="90" width="71.9" height="30" rx="4" fill="#0e7c7b"/><text x="229.9" y="110.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">0,63 GWh</text><text x="150" y="129" font-size="10" fill="#8a94a6">30 m · 106 MW</text><text x="142" y="150.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">El Vellón</text><rect x="150" y="130" width="100.5" height="30" rx="4" fill="#0e7c7b"/><text x="258.5" y="150.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">0,89 GWh</text><text x="150" y="169" font-size="10" fill="#8a94a6">44 m · 148 MW</text><text x="142" y="190.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Aceña</text><rect x="150" y="170" width="74.9" height="30" rx="4" fill="#0e7c7b"/><text x="232.9" y="190.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">0,66 GWh</text><text x="150" y="209" font-size="10" fill="#8a94a6">56 m · 110 MW</text><text x="142" y="230.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Navacerrada</text><rect x="150" y="210" width="20.2" height="30" rx="4" fill="#0e7c7b"/><text x="178.2" y="230.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">0,18 GWh</text><text x="150" y="249" font-size="10" fill="#8a94a6">33 m · 30 MW</text><text x="142" y="270.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">La Jarosa</text><rect x="150" y="250" width="22.3" height="30" rx="4" fill="#0e7c7b"/><text x="180.3" y="270.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">0,20 GWh</text><text x="150" y="289" font-size="10" fill="#8a94a6">57 m · 33 MW</text></svg></div>
+<div class="card chart-card"><h3>CAPEX central (M€)</h3><svg viewBox="0 0 620 310" width="100%" style="max-width:620px" role="img"><text x="142" y="30.400000000000002" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Valmayor</text><rect x="150" y="10" width="380.0" height="30" rx="4" fill="#d98c57"/><text x="538.0" y="30.400000000000002" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">669,0 M€</text><text x="150" y="49" font-size="10" fill="#8a94a6">446–892 M€</text><text x="142" y="70.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Santillana</text><rect x="150" y="50" width="126.8" height="30" rx="4" fill="#d98c57"/><text x="284.8" y="70.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">223,2 M€</text><text x="150" y="89" font-size="10" fill="#8a94a6">149–298 M€</text><text x="142" y="110.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">El Pardo</text><rect x="150" y="90" width="71.9" height="30" rx="4" fill="#d98c57"/><text x="229.9" y="110.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">126,5 M€</text><text x="150" y="129" font-size="10" fill="#8a94a6">84–169 M€</text><text x="142" y="150.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">El Vellón</text><rect x="150" y="130" width="100.5" height="30" rx="4" fill="#d98c57"/><text x="258.5" y="150.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">177,0 M€</text><text x="150" y="169" font-size="10" fill="#8a94a6">118–236 M€</text><text x="142" y="190.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Aceña</text><rect x="150" y="170" width="74.9" height="30" rx="4" fill="#d98c57"/><text x="232.9" y="190.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">131,8 M€</text><text x="150" y="209" font-size="10" fill="#8a94a6">88–176 M€</text><text x="142" y="230.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Navacerrada</text><rect x="150" y="210" width="20.2" height="30" rx="4" fill="#d98c57"/><text x="178.2" y="230.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">35,6 M€</text><text x="150" y="249" font-size="10" fill="#8a94a6">24–48 M€</text><text x="142" y="270.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">La Jarosa</text><rect x="150" y="250" width="22.2" height="30" rx="4" fill="#d98c57"/><text x="180.2" y="270.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">39,1 M€</text><text x="150" y="289" font-size="10" fill="#8a94a6">26–52 M€</text></svg></div>
+</div>
+<div class="card chart-card" style="margin-top:18px"><h3>Capacidad total vs volumen utilizable (hm³)</h3><svg viewBox="0 0 620 310" width="100%" style="max-width:620px" role="img"><text x="142" y="30.400000000000002" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Valmayor</text><rect x="150" y="10" width="380.0" height="30" rx="4" fill="#3a6ea5"/><text x="538.0" y="30.400000000000002" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">124,0 hm³</text><text x="150" y="49" font-size="10" fill="#8a94a6">24,8 hm³ útiles</text><text x="142" y="70.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Santillana</text><rect x="150" y="50" width="278.9" height="30" rx="4" fill="#3a6ea5"/><text x="436.9" y="70.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">91,0 hm³</text><text x="150" y="89" font-size="10" fill="#8a94a6">18,2 hm³ útiles</text><text x="142" y="110.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">El Pardo</text><rect x="150" y="90" width="131.8" height="30" rx="4" fill="#3a6ea5"/><text x="289.8" y="110.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">43,0 hm³</text><text x="150" y="129" font-size="10" fill="#8a94a6">8,6 hm³ útiles</text><text x="142" y="150.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">El Vellón</text><rect x="150" y="130" width="125.6" height="30" rx="4" fill="#3a6ea5"/><text x="283.6" y="150.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">41,0 hm³</text><text x="150" y="169" font-size="10" fill="#8a94a6">8,2 hm³ útiles</text><text x="142" y="190.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Aceña</text><rect x="150" y="170" width="73.5" height="30" rx="4" fill="#3a6ea5"/><text x="231.5" y="190.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">24,0 hm³</text><text x="150" y="209" font-size="10" fill="#8a94a6">4,8 hm³ útiles</text><text x="142" y="230.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">Navacerrada</text><rect x="150" y="210" width="33.7" height="30" rx="4" fill="#3a6ea5"/><text x="191.7" y="230.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">11,0 hm³</text><text x="150" y="249" font-size="10" fill="#8a94a6">2,2 hm³ útiles</text><text x="142" y="270.4" text-anchor="end" font-size="13" fill="#1a2230" font-weight="600">La Jarosa</text><rect x="150" y="250" width="21.5" height="30" rx="4" fill="#3a6ea5"/><text x="179.5" y="270.4" font-size="12.5" fill="#1a2230" font-family="ui-monospace,monospace">7,00 hm³</text><text x="150" y="289" font-size="10" fill="#8a94a6">1,4 hm³ útiles</text></svg></div>
+</section>
+
+<section><h2><span class="n">05</span>Fichas por embalse</h2>
+<div class="fichas"><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#d98c57"></span><h3>Valmayor</h3><span class="rio">Aulencia</span></div>
+        <div class="ficha-grid">
+          <div><b>124 hm³</b><span>capacidad total</span></div>
+          <div><b>55 m</b><span>cabeza (altura presa − 5 m (aprox.))</span></div>
+          <div><b>3,35 GWh</b><span>generados / ciclo</span></div>
+          <div><b>558 MW</b><span>potencia (6 h)</span></div>
+          <div><b>669 M€</b><span>CAPEX (446–892)</span></div>
+          <div><b>1.148 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento (Canal de Isabel II). Entorno de menor protección relativa. <span class="conf" style="color:#d98c57">Confianza de cabeza: media.</span> Presa: Wikipedia (60 m, 1976).</p>
+        </div><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#0e7c7b"></span><h3>Santillana</h3><span class="rio">Manzanares</span></div>
+        <div class="ficha-grid">
+          <div><b>91 hm³</b><span>capacidad total</span></div>
+          <div><b>25 m</b><span>cabeza (cota cauce (medida))</span></div>
+          <div><b>1,12 GWh</b><span>generados / ciclo</span></div>
+          <div><b>186 MW</b><span>potencia (6 h)</span></div>
+          <div><b>223 M€</b><span>CAPEX (149–298)</span></div>
+          <div><b>843 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento. Parque Nacional de la Sierra de Guadarrama / La Pedriza. Central fluyente de Navallar (3,6 MW) aguas abajo. <span class="conf" style="color:#0e7c7b">Confianza de cabeza: alta.</span> Presa: Wikipedia (40 m, cota cauce 863, 1969).</p>
+        </div><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#d98c57"></span><h3>El Pardo</h3><span class="rio">Manzanares</span></div>
+        <div class="ficha-grid">
+          <div><b>43 hm³</b><span>capacidad total</span></div>
+          <div><b>30 m</b><span>cabeza (altura presa − 5 m (aprox.))</span></div>
+          <div><b>0,63 GWh</b><span>generados / ciclo</span></div>
+          <div><b>106 MW</b><span>potencia (6 h)</span></div>
+          <div><b>126 M€</b><span>CAPEX (84–169)</span></div>
+          <div><b>398 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento. Monte de El Pardo (espacio protegido, entorno urbano de Madrid). <span class="conf" style="color:#d98c57">Confianza de cabeza: media.</span> Presa: Wikipedia (35 m, 1970).</p>
+        </div><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#0e7c7b"></span><h3>El Vellón</h3><span class="rio">Guadalix</span></div>
+        <div class="ficha-grid">
+          <div><b>41 hm³</b><span>capacidad total</span></div>
+          <div><b>44 m</b><span>cabeza (cota cauce (medida))</span></div>
+          <div><b>0,89 GWh</b><span>generados / ciclo</span></div>
+          <div><b>148 MW</b><span>potencia (6 h)</span></div>
+          <div><b>177 M€</b><span>CAPEX (118–236)</span></div>
+          <div><b>380 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento (Pedrezuela). Entorno rural, menor protección. <span class="conf" style="color:#0e7c7b">Confianza de cabeza: alta.</span> Presa: Wikipedia (52,5 m, cota cauce 781, 1967).</p>
+        </div><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#8a94a6"></span><h3>Aceña</h3><span class="rio">Cofio (río de La Aceña)</span></div>
+        <div class="ficha-grid">
+          <div><b>24 hm³</b><span>capacidad total</span></div>
+          <div><b>56 m</b><span>cabeza (DEM escala presa (estimación))</span></div>
+          <div><b>0,66 GWh</b><span>generados / ciclo</span></div>
+          <div><b>110 MW</b><span>potencia (6 h)</span></div>
+          <div><b>132 M€</b><span>CAPEX (88–176)</span></div>
+          <div><b>222 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento. Valle del Cofio / río de La Aceña (límite Madrid-Ávila). Cabeza por DEM (estimación). <span class="conf" style="color:#8a94a6">Confianza de cabeza: baja.</span> Presa: sin dato; cabeza estimada por DEM.</p>
+        </div><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#0e7c7b"></span><h3>Navacerrada</h3><span class="rio">Guadarrama</span></div>
+        <div class="ficha-grid">
+          <div><b>11 hm³</b><span>capacidad total</span></div>
+          <div><b>33 m</b><span>cabeza (cota cauce (medida))</span></div>
+          <div><b>0,18 GWh</b><span>generados / ciclo</span></div>
+          <div><b>30 MW</b><span>potencia (6 h)</span></div>
+          <div><b>36 M€</b><span>CAPEX (24–48)</span></div>
+          <div><b>102 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento. Sierra de Guadarrama (entorno del puerto de Navacerrada, espacio protegido). <span class="conf" style="color:#0e7c7b">Confianza de cabeza: alta.</span> Presa: Wikipedia/SEPREM (47 m, cota cauce 1115, 1968).</p>
+        </div><div class="ficha">
+        <div class="ficha-h"><span class="dot" style="background:#8a94a6"></span><h3>La Jarosa</h3><span class="rio">Jarosa (Guadarrama)</span></div>
+        <div class="ficha-grid">
+          <div><b>7 hm³</b><span>capacidad total</span></div>
+          <div><b>57 m</b><span>cabeza (DEM escala presa (estimación))</span></div>
+          <div><b>0,20 GWh</b><span>generados / ciclo</span></div>
+          <div><b>33 MW</b><span>potencia (6 h)</span></div>
+          <div><b>39 M€</b><span>CAPEX (26–52)</span></div>
+          <div><b>65 m³/s</b><span>caudal de diseño</span></div>
+        </div>
+        <p class="nota">Abastecimiento. Sierra de Guadarrama (Guadarrama). Embalse somero (93 ha, prof. media 7,5 m). Cabeza por DEM (estimación, ±40%). <span class="conf" style="color:#8a94a6">Confianza de cabeza: baja.</span> Presa: sin dato; cabeza estimada por DEM.</p>
+        </div></div>
+</section>
+
+<section><h2><span class="n">06</span>Metodología y supuestos</h2>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">Inventario (verificado)</h3>
+<ul class="tight">
+<li>Capa <code>agua-embalsada</code> de OpenInfraES = parte semanal de MITECO (402 embalses nacionales).</li>
+<li>Filtro espacial con polígono provincial (NUTS3, <code>nuts3_es.geojson</code>) → <b>14 en Madrid</b>.</li>
+<li>Cruce con el registro de plantas (REE/ELECTRA) + aprovechamientos MITECO → <b>7 con central</b>, 7 sin.</li>
+<li><b>El flag <code>hidroelectrico</code> de la capa NO es fiable</b> (sale falso en los 14, incluidos 7 con central). El cruce válido es plantas + MITECO.</li>
+<li>Matiz: Santillana tiene la central fluyente de Navallar (3,6 MW) aguas abajo, no en la presa.</li>
+<li>OpenInfraES recoge los embalses grandes del parte; ~25 presas menores de Madrid quedan fuera.</li>
+</ul></div>
+<div class="card"><h3 style="margin-top:0">Cabeza (salto)</h3>
+<ul class="tight">
+<li><b>Alta:</b> cota de superficie (DEM) − cota del cauce (Wikipedia/SEPREM). Santillana 25 m, El Vellón 44 m, Navacerrada 33 m.</li>
+<li><b>Media:</b> altura de presa − 5 m (resguardo + cola). Valmayor 55 m, El Pardo 30 m.</li>
+<li><b>Baja:</b> mínimo del DEM a escala de presa (≤750 m). Aceña 56 m, La Jarosa 57 m (±40 %).</li>
+<li>Superficie por Open-Meteo (Copernicus GLO-90). Validado contra los 7 saltos brutos medidos por MITECO.</li>
+</ul></div>
+</div>
+<div class="card" style="margin-top:18px"><h3 style="margin-top:0">Física y supuestos declarados</h3>
+<ul class="tight">
+<li><b>Energía:</b> E = ρ·g·V·h·η. ρ=1.000 kg/m³, g=9,81 m/s². η turbina=0,90; η bomba=0,87; <b>η ida-vuelta=0,783</b>.</li>
+<li><b>Volumen utilizable = 20 % de la capacidad</b> (rango 10–30 %). Equivale a descensos de 1,5–3,3 m, realistas para abastecimiento.</li>
+<li><b>Potencia:</b> descarga de 6 h (P = E/6). Bombeo en 8 h de valle.</li>
+<li><b>Ciclos:</b> 1/día → 365/año (rango 250–500).</li>
+<li><b>CAPEX: 800–1.600 €/kW</b> (central 1.200). Ancla: La Muela II 350 M€/850 MW = 412 €/kW (2013, brownfield); proyectos recientes 800–1.500 M€ (El Mundo 2025). Margen por baja cabeza, escala pequeña, nuevo vaso inferior, acceso a red.</li>
+<li><b>OPEX:</b> 1,5 % del CAPEX/año.</li>
+<li><b>Ingresos:</b> margen NETO de captura 40–90 €/MWh (central 65), ya descontadas las pérdidas de bombeo. No es el diferencial bruto.</li>
+</ul></div>
+</section>
+
+<section><h2><span class="n">07</span>Sensibilidad</h2>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">Fracción de volumen utilizable</h3><table class="sens"><thead><tr><th>Fracción útil</th><th>V.útil hm³</th><th>E/ciclo GWh</th><th>CAPEX M€</th><th>GWh/año</th></tr></thead><tbody><tr><td>10 %</td><td class="num">34,1</td><td class="num">3,51</td><td class="num">701</td><td class="num">1.280</td></tr><tr class=base><td>20 % (base)</td><td class="num">68,2</td><td class="num">7,01</td><td class="num">1.402</td><td class="num">2.559</td></tr><tr><td>30 %</td><td class="num">102,3</td><td class="num">10,51</td><td class="num">2.103</td><td class="num">3.839</td></tr></tbody></table></div>
+<div class="card"><h3 style="margin-top:0">Duración de descarga → €/kWh</h3><table class="sens"><thead><tr><th>Duración descarga</th><th>Potencia total MW</th><th>€/kWh (a 1.200 €/kW)</th></tr></thead><tbody><tr class=base><td>6 h (base)</td><td class="num">1.168</td><td class="num">200</td></tr><tr><td>10 h</td><td class="num">701</td><td class="num">120</td></tr><tr><td>15 h</td><td class="num">467</td><td class="num">80</td></tr></tbody></table><p class="src" style="margin:8px 0 0">€/kWh = €/kW ÷ horas. Más duración abarata el kWh pero baja la potencia.</p></div>
+</div>
+<div class="card" style="margin-top:18px"><h3 style="margin-top:0">Margen neto de captura (el gran uncertainty)</h3><table class="sens"><thead><tr><th>Margen neto captura</th><th>Ingresos M€/año</th><th>Payback bruto años</th></tr></thead><tbody><tr><td>40 €/MWh</td><td class="num">102,4</td><td class="num">13,7</td></tr><tr class=base><td>65 €/MWh (base)</td><td class="num">166,4</td><td class="num">8,4</td></tr><tr><td>90 €/MWh</td><td class="num">230,3</td><td class="num">6,1</td></tr></tbody></table>
+<div class="callout" style="margin-bottom:0"><b>Dato real OMIE hoy (2026-12-08):</b> valle 188,2 €/MWh, punta 251,1 €/MWh → diferencial bruto 62,9 €/MWh, pero <b>margen neto solo 10,7 €/MWh</b> (punta − valle/η). En días solares (valle ~0–10) el margen neto supera 100 €/MWh. La rentabilidad depende del régimen de precios, no de un diferencial fijo.</div>
+</div>
+</section>
+
+<section><h2><span class="n">08</span>Restricciones y viabilidad</h2>
+<div class="card">
+<ul class="tight">
+<li><b>Abastecimiento prioritario:</b> los 7 son del Canal de Isabel II. El bombeo no puede comprometer el suministro ni la calidad del agua; el volumen utilizable real sería menor que el 20 % teórico.</li>
+<li><b>Espacios protegidos:</b> Santillana (P. N. Sierra de Guadarrama / La Pedriza), El Pardo (Monte de El Pardo), Navacerrada y La Jarosa (Sierra de Guadarrama). Nuevo vaso inferior + conducciones = impacto ambiental alto, evaluación de impacto estratégica probable.</li>
+<li><b>Baja cabeza → caudal masivo:</b> 3.158 m³/s totales (Valmayor 1.148 m³/s). Tuberías/túneles de gran diámetro → obra civil cara. €/kWh ~200 (6 h), comparable o peor que baterías, pero con vida útil de 50–100 años sin degradación.</li>
+<li><b>Acceso a red:</b> nueva subestación y conexión por sitio (coste y plazos no incluidos en el CAPEX electromecánico).</li>
+<li><b>Confianza:</b> Aceña y La Jarosa con cabeza estimada por DEM (baja); requieren levantamiento topográfico y dato de presa real.</li>
+</ul>
+<div class="callout teal" style="margin-bottom:0"><b>Veredicto:</b> hay ~7 GWh/ciclo y ~1.170 MW técnicamente aprovechables, con payback bruto ~8–9 años al margen central. Pero <b>Valmayor y El Vellón</b> (menor protección, cabezas de 44–55 m) son los candidatos más razonables; Santillana, El Pardo, Navacerrada y La Jarosa chocan con protección ambiental; Aceña y La Jarosa son pequeños y de baja confianza. El bombeo aquí es almacenamiento de larga vida, no la opción más barata por kWh.</div>
+</div>
+</section>
+
+<section><h2><span class="n">09</span>Contexto: la referencia europea</h2>
+<div class="card">
+<p style="font-size:13.5px;margin-top:0"><b>Cortes-La Muela</b> (Júcar, Valencia): 7 grupos reversibles, <b>1.800 MW</b> turbina / 1.300 bombeo, <b>24 GWh</b> de almacenamiento — la mayor gigabatería de Europa. Usa el embalse existente de Cortes como vaso superior. Los 7 embalses de Madrid sumarían 7,0 GWh/ciclo (29 % de Cortes) y 1.169 MW (65 %).</p>
+<p style="font-size:13.5px"><b>Coste de referencia:</b> La Muela II (2006–2013) invirtió <b>350 M€</b> para 850 MW → <b>412 €/kW</b> (brownfield). Proyectos recientes (El Mundo, ago-2025): El Naranjero 800–1.000 M€; Conso II (Sil, Bao/Cenza) 1.500 M€. La inflación y el alcance (nuevo vaso, túneles, subestación) suben el €/kW respecto a 2013.</p>
+</div>
+</section>
+
+<section><h2><span class="n">10</span>Fuentes</h2>
+<div class="card"><ul class="src">
+<li><b>Inventario y capacidades:</b> OpenInfraES, capa <code>agua-embalsada</code> = Boletín Hidrológico semanal de MITECO. Filtro provincial NUTS3 (IGN).</li>
+<li><b>Centrales existentes:</b> registro de plantas REE/ELECTRA + capa MITECO <code>agua-aprov-hidro-central</code> (7 saltos brutos medidos).</li>
+<li><b>Superficies:</b> embalses.net (fichas de cada embalse).</li>
+<li><b>Alturas de presa y cotas de cauce:</b> Wikipedia es (citando MITECO/SEPREM): Valmayor 60 m, Santillana 40 m/863, El Pardo 35 m, El Vellón 52,5 m/781, Navacerrada 47 m/1115.</li>
+<li><b>Cotas de superficie y cabeza DEM:</b> Open-Meteo Elevation API (Copernicus GLO-90).</li>
+<li><b>Precios:</b> OMIE mercado diario (MARGINALPDBC), 2026-12-08 — vía OpenInfraES <code>omie_precio.json</code>.</li>
+<li><b>Costes:</b> Público (14/10/2013, La Muela II 350 M€); El Mundo (23/08/2025, Cortes-La Muela 24 GWh/1.800 MW, El Naranjero, Conso II); IRENA (2017) costes de almacenamiento.</li>
+<li><b>Protección:</b> Parque Nacional de la Sierra de Guadarrama; Monte de El Pardo.</li>
+</ul>
+<p class="src" style="margin-bottom:0"><b>Reproducibilidad:</b> cálculo en un script único (filtrado espacial → cruce plantas → DEM → física → economía). Los 7 con central y sus saltos MITECO validan el método de cabeza. Cifras de prefactibilidad con supuestos declarados; no sustituyen a un proyecto de ingeniería.</p>
+</div>
+</section>
+
+<footer><div class="wrap" style="padding:0">
+OpenInfraES · datos abiertos de infraestructuras de España · estudio generado el 08/12/2026 · Tauro<br>
+Prefactibilidad con supuestos declarados. Cabezas de Aceña y La Jarosa estimadas por DEM (±40 %). El margen de captura varía con el régimen de precios OMIE.
+</div></footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA=[{"nombre": "Valmayor", "lat": 40.54206, "lon": -4.05682, "Egen_GWh": 3.345, "head_m": 55, "cap_hm3": 124, "P_MW": 557.5, "capex_M": 669.0, "confianza": "media", "rio": "Aulencia", "Eanual_GWh": 1221.0, "Vutil_hm3": 24.8, "Q_m3s": 1148.0, "protegido": "bajo"}, {"nombre": "Santillana", "lat": 40.70648, "lon": -3.81769, "Egen_GWh": 1.116, "head_m": 25.0, "cap_hm3": 91, "P_MW": 186.0, "capex_M": 223.2, "confianza": "alta", "rio": "Manzanares", "Eanual_GWh": 407.3, "Vutil_hm3": 18.2, "Q_m3s": 843.0, "protegido": "alto"}, {"nombre": "El Pardo", "lat": 40.53888, "lon": -3.78931, "Egen_GWh": 0.633, "head_m": 30, "cap_hm3": 43, "P_MW": 105.5, "capex_M": 126.5, "confianza": "media", "rio": "Manzanares", "Eanual_GWh": 231.0, "Vutil_hm3": 8.6, "Q_m3s": 398.0, "protegido": "alto"}, {"nombre": "El Vellón", "lat": 40.75653, "lon": -3.62451, "Egen_GWh": 0.885, "head_m": 44.0, "cap_hm3": 41, "P_MW": 147.5, "capex_M": 177.0, "confianza": "alta", "rio": "Guadalix", "Eanual_GWh": 323.0, "Vutil_hm3": 8.2, "Q_m3s": 380.0, "protegido": "medio"}, {"nombre": "Aceña", "lat": 40.61292, "lon": -4.22192, "Egen_GWh": 0.659, "head_m": 56.0, "cap_hm3": 24, "P_MW": 109.9, "capex_M": 131.8, "confianza": "baja", "rio": "Cofio (río de La Aceña)", "Eanual_GWh": 240.6, "Vutil_hm3": 4.8, "Q_m3s": 222.0, "protegido": "medio"}, {"nombre": "Navacerrada", "lat": 40.71509, "lon": -4.00531, "Egen_GWh": 0.178, "head_m": 33.0, "cap_hm3": 11, "P_MW": 29.7, "capex_M": 35.6, "confianza": "alta", "rio": "Guadarrama", "Eanual_GWh": 65.0, "Vutil_hm3": 2.2, "Q_m3s": 102.0, "protegido": "alto"}, {"nombre": "La Jarosa", "lat": 40.6651, "lon": -4.11761, "Egen_GWh": 0.196, "head_m": 57.0, "cap_hm3": 7, "P_MW": 32.6, "capex_M": 39.1, "confianza": "baja", "rio": "Jarosa (Guadarrama)", "Eanual_GWh": 71.4, "Vutil_hm3": 1.4, "Q_m3s": 65.0, "protegido": "alto"}];
+const CON=[{"nombre": "Embalse de Atazar, El", "lat": 40.91211, "lon": -3.47351, "cap": 426.0}, {"nombre": "Embalse de Picadas", "lat": 40.3335, "lon": -4.24933, "cap": 15.0}, {"nombre": "Embalse de Pinilla", "lat": 40.94513, "lon": -3.77411, "cap": 38.0}, {"nombre": "Embalse de Puentes Viejas", "lat": 40.99329, "lon": -3.57159, "cap": 53.0}, {"nombre": "Embalse de Riosequillo", "lat": 40.98468, "lon": -3.6488, "cap": 50.0}, {"nombre": "Embalse de San Juan", "lat": 40.37293, "lon": -4.31201, "cap": 138.0}, {"nombre": "Embalse de Villar, El", "lat": 40.94769, "lon": -3.56299, "cap": 23.0}];
+const CC={alta:'#0e7c7b',media:'#d98c57',baja:'#8a94a6'};
+const map=L.map('map',{scrollWheelZoom:false}).setView([40.62,-3.95],9);
+L.tileLayer('https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&version=1.0.0&layer=IGNBaseTodo-nofondo&style=default&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/png',
+ {attribution:'© IGN España · OpenInfraES',maxZoom:18}).addTo(map);
+CON.forEach(e=>{L.circleMarker([e.lat,e.lon],{radius:5,color:'#8a94a6',weight:1,fillColor:'#b8c0cc',fillOpacity:.7}).addTo(map).bindPopup('<b>'+e.nombre+'</b><br>Con central hidroeléctrica<br>'+e.cap+' hm³');});
+DATA.forEach(r=>{
+ const rad=6+Math.sqrt(r.Egen_GWh)*9;
+ const m=L.circleMarker([r.lat,r.lon],{radius:rad,color:CC[r.confianza],weight:2,fillColor:CC[r.confianza],fillOpacity:.45}).addTo(map);
+ m.bindPopup('<div style="font-size:13px;min-width:190px"><b style="font-size:15px">'+r.nombre+'</b> · '+r.rio+'<hr style="margin:6px 0;border:0;border-top:1px solid #ddd">'
+  +'Capacidad: <b>'+r.cap_hm3+' hm³</b><br>Cabeza: <b>'+r.head_m+' m</b> ('+r.confianza+')<br>V. útil: <b>'+r.Vutil_hm3+' hm³</b><br>'
+  +'Energía/ciclo: <b>'+r.Egen_GWh+' GWh</b><br>Potencia: <b>'+r.P_MW+' MW</b><br>CAPEX: <b>'+r.capex_M+' M€</b><br>GWh/año: <b>'+r.Eanual_GWh+'</b><br>Caudal: <b>'+r.Q_m3s+' m³/s</b><br>Protección: '+r.protegido+'</div>');
+ m.bindTooltip(r.nombre+' · '+r.Egen_GWh+' GWh',{direction:'top',offset:[0,-rad]});
+});
+</script>
+</body></html>
